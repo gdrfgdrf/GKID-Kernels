@@ -12,6 +12,7 @@ ANYKERNEL_REPO="https://github.com/ahmed-alnassif/AK3-GKID"
 KERNEL_DEFCONFIG="gki_defconfig"
 
 KERNEL_VERSION="${KERNEL_VERSION:-6.1}"
+KERNEL_EXACT_VERSION="${KERNEL_EXACT_VERSION:-v5.15.178}"
 
 sudo timedatectl set-timezone "$TIMEZONE" || export TZ="$TIMEZONE"
 
@@ -60,12 +61,26 @@ trap 'echo "[-] Received SIGINT at $(date)" >> "$BUILD_LOGS"' INT
 log "Cloning kernel source from $(simplify_gh_url "$KERNEL_REPO")"
 if kernel_version_eq "$KERNEL_VERSION" "6.1"; then
   git clone -q --depth=1 --recurse-submodules "$KERNEL_REPO" -b "$KERNEL_BRANCH" "$KSRC"
+elif [ -n "$KERNEL_EXACT_VERSION" ]; then
+  # 精确版本：直接以 tag 克隆（--single-branch 避免拉取其它分支）
+  git clone -q --depth=1 --single-branch --branch "$KERNEL_EXACT_VERSION" \
+      "$KERNEL_REPO" "$KSRC"
 else
   git clone -q --depth=1 "$KERNEL_REPO" -b "$KERNEL_BRANCH" "$KSRC"
 fi
 
 cd $KSRC
 LINUX_VERSION=$(make kernelversion)
+
+if [ -n "$KERNEL_EXACT_VERSION" ]; then
+  EXPECTED="${KERNEL_EXACT_VERSION#v}"     # 去掉 v 前缀
+  if [ "$LINUX_VERSION" != "$EXPECTED" ]; then
+    error "Expected Linux $EXPECTED but got $LINUX_VERSION"
+    exit 1
+  fi
+  success "Verified: Linux $LINUX_VERSION"
+fi
+
 LINUX_VERSION_CODE=${LINUX_VERSION//./}
 DEFCONFIG_FILE=$(find ./arch/arm64/configs -name "$KERNEL_DEFCONFIG")
 echo "LINUX_VERSION=$LINUX_VERSION" >> $GITHUB_ENV
