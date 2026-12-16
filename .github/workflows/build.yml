@@ -116,15 +116,10 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Generate build matrix
+      - name: Generate build matrix (single target)
         id: set-matrix
-        env:
-          KERNEL_VERSION: ${{ github.event.inputs.KERNEL_VERSION }}
-          BUILD_VANILLA: ${{ github.event.inputs.BUILD_VANILLA }}
-          BUILD_KSU: ${{ github.event.inputs.BUILD_KSU }}
-          BUILD_KSU_SUSFS: ${{ github.event.inputs.BUILD_KSU_SUSFS }}
         run: |
-          python3 py/generate-matrix.py >> "$GITHUB_OUTPUT"
+          echo 'matrix={"include":[{"name":"5.15-BSU+SUSFS","KSU":"BSU","KSU_COMPAT":false,"KSU_SUSFS":true,"C_LTO":false,"No_DS":false,"kernel_version":"5.15"}]}' >> "$GITHUB_OUTPUT"
 
   build:
     needs: prepare
