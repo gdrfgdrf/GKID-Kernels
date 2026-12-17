@@ -17,7 +17,7 @@ declare -A GKI_BRANCH=(
 
 declare -A GKI_AOSP_BRANCH=(
   ["5.10"]="android12-5.10-lts"
-  ["5.15"]="deprecated/android13-5.15-2025-03"
+  ["5.15"]="tags/android13-5.15-2026-03_r20"
   ["6.6"]="android15-6.6-lts"
   ["6.12"]="android16-6.12-lts"
 )
